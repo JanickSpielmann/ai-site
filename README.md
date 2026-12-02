@@ -27,6 +27,14 @@ Vorher mit `git log origin/release..main` ansehen, was alles live ginge.
 
 Ändert sich nur `site/`, startet kein Container neu. Ändern sich `nginx/` oder `docker-compose.yml`, baut der Pull Job den Container neu.
 
+## Version und Änderungsprotokoll
+
+Unten rechts auf der Seite steht die Version als Link, ein Klick öffnet das Änderungsprotokoll (auch direkt über `/#aenderungen`). Die Liste `CHANGELOG` steht oben im ersten Script von `site/index.html`, neueste Einträge zuerst. Der erste Eintrag bestimmt die angezeigte Version. Bei jeder Änderung an der Seite einen Eintrag mit Version, Datum und ein bis zwei Sätzen ergänzen.
+
+Zählung `Gross.Neu.Korrektur`: Die erste Zahl steigt nur, wenn sich für alle Besuchenden etwas Grundlegendes ändert. Die zweite steigt bei einer neuen Funktion, die dritte bei Korrekturen, Gestaltung, Betrieb und Dokumentation. Die Einträge bis 1.0.1 sind aus der Git Historie nachgetragen.
+
+Beim Öffnen des Fensters holt die Seite sich selbst frisch vom Server (`cache: 'no-store'`) und vergleicht die oberste Version mit der geladenen. Das Muster `const CHANGELOG = [ { version: "…"` steckt in `checkVersion()`, bei einem Umbau dieser Zeile das Muster mitändern. Ist eine neuere Version online, steht sie im Fenster und das Neuladen Symbol ist blau. Das Symbol leert Cache Storage, aktualisiert Service Worker (meldet sie nicht ab) und lädt die Seite neu. Die Caches von WebLLM (Namen beginnen mit `webllm`) bleiben stehen, sonst müssten die Modelle neu heruntergeladen werden. Das Script liegt bewusst getrennt vom Modul, damit das Fenster auch bei einem Ausfall des CDN funktioniert. Voraussetzung ist `Cache-Control: no-cache` auf der Seite, das setzt `nginx/default.conf`.
+
 ## Einrichtung auf HP-Winkel (einmalig)
 
 1. **DNS bei Metanet:** A Record `ai` auf die öffentliche IP (46.126.153.195). Zuerst, sonst scheitert das Zertifikat.

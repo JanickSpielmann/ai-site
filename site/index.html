@@ -183,6 +183,52 @@
       color: var(--muted);
       cursor: pointer;
     }
+
+    /* Version und Änderungsprotokoll */
+    .version {
+      margin-top: 0.5rem;
+      text-align: right;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+    .version a {
+      color: inherit;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
+    .version a:hover, .version a:focus-visible { color: var(--text); }
+    #changelog {
+      width: min(640px, calc(100% - 2rem));
+      max-height: 85vh;
+      overflow: auto;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+    }
+    #changelog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    #changelog-list { padding: 1rem 1rem 1.25rem; }
+    .cl-item { margin-bottom: 1.1rem; }
+    .cl-item:last-child { margin-bottom: 0; }
+    .cl-date { margin-left: 0.6rem; color: var(--muted); font-size: 0.85rem; }
+    .cl-item p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+    /* Kopfzeile des Fensters: Titel links, rechts Version, Neu laden und Schliessen. Bleibt beim Scrollen oben. */
+    .cl-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); }
+    .cl-head h2 { margin: 0; font-size: 1.2rem; }
+    .cl-act { display: flex; align-items: center; gap: 6px; }
+    .cl-act form { display: flex; margin: 0; }
+    .cl-act .state { margin-right: 12px; color: var(--muted); font-size: .88rem; }
+    .ico { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+    .ico:hover, .ico:focus-visible { color: var(--text); background: var(--border); }
+    .ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ico.new { color: var(--accent); }
+    /* Die allgemeine Regel button:disabled oben arbeitet mit !important, deshalb hier ebenfalls */
+    .ico:disabled { background: none !important; border: 0 !important; color: var(--muted) !important; cursor: default; }
+    .ico.new:disabled { color: var(--accent) !important; }
+    .ico.spin svg { animation: cl-spin .8s linear infinite; }
+    @keyframes cl-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .ico.spin svg { animation-duration: 2.4s; } }
   </style>
 </head>
 <body>
@@ -217,6 +263,101 @@
     <button id="send-btn" disabled>Send</button>
     <button id="stop-btn" class="secondary" disabled>Stop</button>
   </div>
+
+  <!-- Version und Datum kommen aus dem ersten Eintrag von CHANGELOG im Script unten -->
+  <div class="version"><a href="#aenderungen" id="version-link">Änderungsprotokoll</a></div>
+
+  <dialog id="changelog" aria-labelledby="changelog-title">
+    <div class="cl-head">
+      <h2 id="changelog-title">Änderungsprotokoll</h2>
+      <div class="cl-act">
+        <span class="state" id="cl-state" role="status"></span>
+        <button class="ico" id="cl-reload" type="button" title="Neu laden und Cache leeren" aria-label="Neu laden und Cache leeren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg></button>
+        <form method="dialog"><button class="ico" type="submit" title="Schliessen" aria-label="Schliessen" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+      </div>
+    </div>
+    <div id="changelog-list"></div>
+  </dialog>
+
+  <!-- Eigenes, klassisches Script: Das Fenster und der Neu laden Knopf funktionieren auch dann, wenn das Modul unten
+       wegen eines Ausfalls des CDN (esm.run) gar nicht erst startet. -->
+  <script>
+    (() => {
+      // Änderungsprotokoll: bei jeder Änderung oben einen Eintrag ergänzen (neueste zuerst).
+      // Der erste Eintrag bestimmt die Version. Zählung Gross.Neu.Korrektur: Die erste Zahl steigt, wenn sich für alle
+      // etwas Grundlegendes ändert, die zweite bei einer neuen Funktion, die dritte bei Korrekturen, Gestaltung und Betrieb.
+      const CHANGELOG = [
+        { version: "1.1.0", date: "02.12.2026", text: "Änderungsprotokoll: Unten rechts steht die Version, ein Klick öffnet dieses Fenster. Beim Öffnen prüft die Seite, ob auf dem Server eine neuere Version online ist, und zeigt sie dann mit ihrer Nummer an. Das Symbol zum Neuladen wird in diesem Fall blau. Ein Klick darauf holt die Seite frisch vom Server. Die heruntergeladenen Modelle bleiben dabei erhalten." },
+        { version: "1.0.1", date: "13.11.2026", text: "Favicon und Icon für den Startbildschirm ergänzt." },
+        { version: "1.0.0", date: "12.11.2026", text: "Erste Version: lokale Chatbots im Browser (WebLLM). Die Modelle laufen auf der Grafikkarte der besuchenden Person, der Server liefert nur die Seite aus." }
+      ];
+
+      const versionLink = document.getElementById("version-link");
+      versionLink.textContent = "Version " + CHANGELOG[0].version + " · " + CHANGELOG[0].date;
+
+      const dlg = document.getElementById("changelog");
+      const list = document.getElementById("changelog-list");
+      for (const c of CHANGELOG) {
+        const item = document.createElement("div");
+        item.className = "cl-item";
+        const head = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = "Version " + c.version;
+        const date = document.createElement("span");
+        date.className = "cl-date";
+        date.textContent = c.date;
+        head.append(title, date);
+        const p = document.createElement("p");
+        p.textContent = c.text;
+        item.append(head, p);
+        list.appendChild(item);
+      }
+
+      // Versionsprüfung: Beim Öffnen des Fensters wird die Startseite frisch vom Server geholt und deren oberste Version
+      // mit der geladenen verglichen. Das Muster unten muss zur Zeile "const CHANGELOG = [" und dem ersten Eintrag passen.
+      const stateEl = document.getElementById("cl-state"), reloadBtn = document.getElementById("cl-reload");
+      const geladen = CHANGELOG[0].version;
+      async function checkVersion() {
+        stateEl.textContent = "Version: " + geladen; stateEl.title = "";
+        try {
+          const r = await fetch(location.pathname + location.search, { cache: "no-store" });
+          if (!r.ok) throw new Error(r.status);
+          const m = /const CHANGELOG = \[\s*\{\s*version:\s*"([^"]+)"/.exec(await r.text());
+          if (!m) throw new Error("keine Version");
+          const neu = m[1] !== geladen;
+          stateEl.textContent = "Version: " + geladen + (neu ? ", neu: " + m[1] : "");
+          stateEl.title = neu ? "Neuere Version " + m[1] + " ist online" : "Aktuelle Version";
+          reloadBtn.classList.toggle("new", neu);
+        } catch {
+          stateEl.textContent = "Version: " + geladen; stateEl.title = "Prüfung nicht möglich";
+        }
+      }
+
+      // Neu laden: Cache Storage leeren, Service Worker nur aktualisieren (nicht abmelden), Startseite am Cache vorbei holen.
+      // Die Caches von WebLLM bleiben stehen ("webllm/model", "webllm/wasm", "webllm/config"): Dort liegen die heruntergeladenen
+      // Modelle mit mehreren GB. Ein Löschen würde nur den Download wiederholen, die Seite selbst liegt nicht in Cache Storage.
+      const KEEP_CACHES = ["webllm"];
+      function freshReload() {
+        const jobs = [];
+        reloadBtn.disabled = true; reloadBtn.classList.add("spin"); stateEl.textContent = "Lade neu …";
+        if (window.caches) jobs.push(caches.keys().then(ks => Promise.all(ks.filter(k => !KEEP_CACHES.some(p => k.startsWith(p))).map(k => caches.delete(k)))));
+        if ("serviceWorker" in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.update()))));
+        jobs.push(fetch(location.pathname + location.search, { cache: "reload" }));
+        Promise.all(jobs.map(j => j.catch(() => {}))).then(() => location.reload());
+      }
+      reloadBtn.addEventListener("click", freshReload);
+
+      function openChangelog() { dlg.showModal(); checkVersion(); }
+      versionLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        openChangelog();
+        history.replaceState(null, "", "#aenderungen");
+      });
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // Klick auf den Hintergrund
+      dlg.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
+      if (location.hash === "#aenderungen") openChangelog();
+    })();
+  </script>
 
   <script type="module">
     import { MLCEngine, prebuiltAppConfig } from "https://esm.run/@mlc-ai/web-llm";
