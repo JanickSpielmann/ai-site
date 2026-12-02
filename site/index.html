@@ -200,6 +200,7 @@
       text-underline-offset: 3px;
     }
     .version a:hover, .version a:focus-visible { color: var(--text); }
+    .version .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
     #changelog {
       width: min(640px, calc(100% - 2rem));
       max-height: 85vh;
@@ -268,7 +269,7 @@
   </div>
 
   <!-- Version und Datum kommen aus dem ersten Eintrag von CHANGELOG im Script unten -->
-  <div class="version"><span class="strom">Betrieben im Winkel mit Ökostrom und eigener Solaranlage</span><a href="#aenderungen" id="version-link">Änderungsprotokoll</a></div>
+  <div class="version"><span class="links"><span class="strom">Betrieben im Winkel mit Ökostrom und eigener Solaranlage</span><a href="https://github.com/JanickSpielmann/ai-site" target="_blank" rel="noopener">GitHub</a></span><a href="#aenderungen" id="version-link">Änderungsprotokoll</a></div>
 
   <dialog id="changelog" aria-labelledby="changelog-title">
     <div class="cl-head">
