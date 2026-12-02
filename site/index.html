@@ -187,7 +187,10 @@
     /* Version und Änderungsprotokoll */
     .version {
       margin-top: 0.5rem;
-      text-align: right;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
       color: var(--muted);
       font-size: 0.72rem;
     }
@@ -265,7 +268,7 @@
   </div>
 
   <!-- Version und Datum kommen aus dem ersten Eintrag von CHANGELOG im Script unten -->
-  <div class="version"><a href="#aenderungen" id="version-link">Änderungsprotokoll</a></div>
+  <div class="version"><span class="strom">Betrieben mit Ökostrom in Winkel</span><a href="#aenderungen" id="version-link">Änderungsprotokoll</a></div>
 
   <dialog id="changelog" aria-labelledby="changelog-title">
     <div class="cl-head">
@@ -287,6 +290,7 @@
       // Der erste Eintrag bestimmt die Version. Zählung Gross.Neu.Korrektur: Die erste Zahl steigt, wenn sich für alle
       // etwas Grundlegendes ändert, die zweite bei einer neuen Funktion, die dritte bei Korrekturen, Gestaltung und Betrieb.
       const CHANGELOG = [
+        { version: "1.1.1", date: "02.12.2026", text: "Fusszeile: Links steht jetzt «Betrieben mit Ökostrom in Winkel», rechts weiterhin die Version." },
         { version: "1.1.0", date: "02.12.2026", text: "Änderungsprotokoll: Unten rechts steht die Version, ein Klick öffnet dieses Fenster. Beim Öffnen prüft die Seite, ob auf dem Server eine neuere Version online ist, und zeigt sie dann mit ihrer Nummer an. Das Symbol zum Neuladen wird in diesem Fall blau. Ein Klick darauf holt die Seite frisch vom Server. Die heruntergeladenen Modelle bleiben dabei erhalten." },
         { version: "1.0.1", date: "13.11.2026", text: "Favicon und Icon für den Startbildschirm ergänzt." },
         { version: "1.0.0", date: "12.11.2026", text: "Erste Version: lokale Chatbots im Browser (WebLLM). Die Modelle laufen auf der Grafikkarte der besuchenden Person, der Server liefert nur die Seite aus." }
