@@ -268,7 +268,7 @@
   </div>
 
   <!-- Version und Datum kommen aus dem ersten Eintrag von CHANGELOG im Script unten -->
-  <div class="version"><span class="strom">Betrieben mit Ökostrom in Winkel</span><a href="#aenderungen" id="version-link">Änderungsprotokoll</a></div>
+  <div class="version"><span class="strom">Betrieben im Winkel mit Ökostrom und eigener Solaranlage</span><a href="#aenderungen" id="version-link">Änderungsprotokoll</a></div>
 
   <dialog id="changelog" aria-labelledby="changelog-title">
     <div class="cl-head">
@@ -290,6 +290,7 @@
       // Der erste Eintrag bestimmt die Version. Zählung Gross.Neu.Korrektur: Die erste Zahl steigt, wenn sich für alle
       // etwas Grundlegendes ändert, die zweite bei einer neuen Funktion, die dritte bei Korrekturen, Gestaltung und Betrieb.
       const CHANGELOG = [
+        { version: "1.1.2", date: "02.12.2026", text: "Fusszeile: Der Text links lautet neu «Betrieben im Winkel mit Ökostrom und eigener Solaranlage»." },
         { version: "1.1.1", date: "02.12.2026", text: "Fusszeile: Links steht jetzt «Betrieben mit Ökostrom in Winkel», rechts weiterhin die Version." },
         { version: "1.1.0", date: "02.12.2026", text: "Änderungsprotokoll: Unten rechts steht die Version, ein Klick öffnet dieses Fenster. Beim Öffnen prüft die Seite, ob auf dem Server eine neuere Version online ist, und zeigt sie dann mit ihrer Nummer an. Das Symbol zum Neuladen wird in diesem Fall blau. Ein Klick darauf holt die Seite frisch vom Server. Die heruntergeladenen Modelle bleiben dabei erhalten." },
         { version: "1.0.1", date: "13.11.2026", text: "Favicon und Icon für den Startbildschirm ergänzt." },
